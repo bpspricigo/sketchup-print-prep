@@ -17,6 +17,7 @@ require 'sketchup.rb'
 require 'json'
 require_relative 'overlay' if defined?(Sketchup::Overlay)
 require_relative 'updater'
+require_relative 'tagger'
 
 module BrunoTools
   module PrintPrep
@@ -46,6 +47,7 @@ module BrunoTools
       @dialog.add_action_callback('analyze')       { |_c, scope| run_analysis(scope.to_s) }
       @dialog.add_action_callback('highlight')     { |_c, json| highlight(JSON.parse(json.to_s)) }
       @dialog.add_action_callback('clear_highlight') { |_c| clear_highlight }
+      @dialog.add_action_callback('tags_from_names') { |_c, scope| dialog_tags_from_names(scope.to_s) }
       @dialog.add_action_callback('save_settings') do |_c, json|
         Sketchup.write_default(SETTINGS_KEY, 'settings', json.to_s)
       end
@@ -390,10 +392,27 @@ module BrunoTools
       js('markStale', nil)
     end
 
+    # ------------------------------------------------------- tags from names
+
+    def self.dialog_tags_from_names(scope)
+      _result, text = Tagger.run(scope == 'selection')
+      js('tagsDone', text)
+    rescue StandardError => e
+      js('tagsDone', "Tags from names failed: #{e.message}. Nothing was changed.")
+    end
+
+    def self.menu_tags_from_names
+      _result, text = Tagger.run(true)
+      UI.messagebox(text)
+    rescue StandardError => e
+      UI.messagebox("Tags from names failed: #{e.message}\n\nNothing was changed.")
+    end
+
     # ------------------------------------------------------------------- menu
 
     unless file_loaded?(__FILE__)
       UI.menu('Extensions').add_item('Print Prep…') { show_dialog }
+      UI.menu('Extensions').add_item('Print Prep: Tags from names') { menu_tags_from_names }
       UI.menu('Extensions').add_item('Print Prep: Check for updates') { Updater.check(manual: true) }
       file_loaded(__FILE__)
     end
