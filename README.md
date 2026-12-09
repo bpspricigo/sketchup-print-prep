@@ -1,4 +1,4 @@
-# Print Prep — SketchUp extension (v0.4.1)
+# Print Prep — SketchUp extension (v0.5)
 
 Requires SketchUp 2023 or newer.
 
@@ -23,7 +23,7 @@ Versions before 0.3 have no updater: install 0.3 or newer by hand once (steps ab
 ## Use
 1. Pick the printer (or type the bed size), the scale, and the minimum wall.
    0.8 mm is a safe default for FDM with a 0.4 mm nozzle; resin printers can go lower.
-2. Click **Analyze** (whole model or just the selection).
+2. Click **Analyze** (whole model or just the selection). It runs in the background: SketchUp stays usable, the dialog shows how many parts are checked, and **Cancel** stops it and shows the partial results. Editing the model during a run stops it, because the geometry being measured changed; analyze again afterwards.
 3. Change the scale freely afterwards: everything recalculates without re-analyzing.
 
 ### Tags from names
@@ -45,7 +45,7 @@ House
 
 **Names from imported files.** SketchUp's COLLADA import cuts names at the first space, so a .dae made by another tool should use the space-free form, where `_` stands for a space: `Ground_floor_-_left__tag__A_-_left` becomes the name "Ground floor - left" on tag "A - left". The .dae must also use `<library_nodes>` / `<instance_node>` (as SketchUp's own export does), otherwise SketchUp flattens it into one component. Groups without a bracket are left alone. It's a single operation: **Edit > Undo** reverts all of it.
 
-## Limitations (v0.4)
+## Limitations (v0.5)
 - The analysis is read-only. **Tags from names** is the only command that changes the model.
 - "Pieces" is a straight-grid estimate; real cuts can be smarter.
 - Thickness is measured from up to 800 faces per part (marked `*` when sampled), so a tiny thin detail on a huge part can be missed, and only measured faces can turn orange.
