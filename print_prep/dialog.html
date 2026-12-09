@@ -74,6 +74,17 @@
   </div>
 </div>
 
+<div class="card">
+  <h2>Organize</h2>
+  <div class="row">
+    <span class="note">Puts groups named like <b>Roof - left [tag: B - right]</b> on that tag and removes the bracket. Uses the scope above. One Undo reverts it.</span>
+  </div>
+  <div class="row">
+    <span id="tags-status" class="note" style="white-space:pre-line"></span>
+    <button id="tags-run" style="margin-left:auto">Tags from names</button>
+  </div>
+</div>
+
 <div id="results" class="hidden">
   <div id="stopped" class="banner hidden"></div>
   <div id="stale" class="banner hidden">The model changed since this analysis. Click <b>Analyze</b> again to refresh results and highlights.</div>
@@ -196,6 +207,10 @@
   function refreshHighlight() {
     if (hl.mode !== 'none') highlight(hl.mode, hl.idx, false);
   }
+  window.tagsDone = function (text) {
+    $('tags-run').disabled = false;
+    $('tags-status').textContent = text;
+  };
   window.markStale = function () {
     stale = true;
     hl = { mode: 'none', idx: -1 };
@@ -361,6 +376,13 @@
       setRunning(true);
       $('status').textContent = 'Counting parts…';
       if (window.sketchup) sketchup.analyze(scope);
+    });
+
+    $('tags-run').addEventListener('click', function () {
+      var scope = document.querySelector('input[name=scope]:checked').value;
+      this.disabled = true;
+      $('tags-status').textContent = 'Tagging…';
+      if (window.sketchup) sketchup.tags_from_names(scope);
     });
 
     document.body.addEventListener('click', function (e) {

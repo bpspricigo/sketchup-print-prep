@@ -13,8 +13,8 @@ module BrunoTools
     unless file_loaded?(__FILE__)
       ext = SketchupExtension.new('Print Prep', File.join(PLUGIN_DIR, 'main'))
       ext.description = 'Prepare house models for 3D printing: solid check, ' \
-                        'scale vs. printer bed, thin-part detection.'
-      ext.version     = '0.4.0'
+                        'scale vs. printer bed, thin-part detection, tags from names.'
+      ext.version     = '0.5.0'
       ext.creator     = 'Bruno'
       Sketchup.register_extension(ext, true)
       EXTENSION = ext
