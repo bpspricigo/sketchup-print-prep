@@ -6,6 +6,11 @@
 #
 #   Ground floor - left [tag: A - left]
 #
+# SketchUp's COLLADA import cuts names at the first space, so files written by
+# other tools use a space-free form instead, where "_" stands for a space:
+#
+#   Ground_floor_-_left__tag__A_-_left   ->   "Ground floor - left", tag "A - left"
+#
 # This command walks the selection (or the whole model), puts every group or
 # component whose name ends in "[tag: ...]" on that tag (creating it if
 # needed), and removes the bracket from the name. Nested groups each get their
@@ -19,7 +24,22 @@
 module BrunoTools
   module PrintPrep
     module Tagger
-      TAG_RE = /\s*\[\s*tag\s*[:=]\s*([^\]]+?)\s*\]\s*\z/i
+      TAG_RE  = /\s*\[\s*tag\s*[:=]\s*([^\]]+?)\s*\]\s*\z/i
+      SAFE_RE = /__tag__(.+)\z/i
+
+      # Returns [clean_name, tag] or nil when the name carries no tag.
+      def self.parse(name)
+        name = name.to_s
+        if (m = name.match(TAG_RE))
+          tag = clean_tag(m[1])
+          return tag && [name.sub(TAG_RE, ''), tag]
+        end
+        if (m = name.match(SAFE_RE))
+          tag = clean_tag(m[1].tr('_', ' '))
+          return tag && [name.sub(SAFE_RE, '').tr('_', ' ').strip, tag]
+        end
+        nil
+      end
 
       # Returns a summary hash: { groups:, tags: [names], created: [names] }.
       def self.apply(model, entities)
@@ -64,19 +84,16 @@ module BrunoTools
       # (importers differ in which one they fill). Both helpers strip the
       # bracket and return X, or nil when the name carries no tag.
       def self.take_instance_tag(inst)
-        m = inst.name.to_s.match(TAG_RE)
-        tag = m && clean_tag(m[1])
+        name, tag = parse(inst.name)
         return nil unless tag
-        inst.name = inst.name.sub(TAG_RE, '')
+        inst.name = name
         tag
       end
 
       def self.take_definition_tag(defn)
-        m = defn.name.to_s.match(TAG_RE)
-        tag = m && clean_tag(m[1])
+        name, tag = parse(defn.name)
         return false unless tag
-        clean = defn.name.sub(TAG_RE, '')
-        defn.name = defn.model.definitions.unique_name(clean) unless clean.empty?
+        defn.name = defn.model.definitions.unique_name(name) unless name.empty?
         tag
       end
 
@@ -87,7 +104,7 @@ module BrunoTools
 
       def self.message(result, scope_label)
         if result[:groups].zero?
-          "No group in #{scope_label} has a name ending in [tag: ...].\n\n" \
+          "No group in #{scope_label} has a name ending in [tag: ...] or __tag__....\n\n" \
             "Name a group like \"Roof - left [tag: B - right]\" and run this again."
         else
           created = result[:created].empty? ? '' : " (new: #{result[:created].join(', ')})"

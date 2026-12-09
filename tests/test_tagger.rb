@@ -95,6 +95,20 @@ class TaggerTest < Minitest::Test
     assert_equal 'Base - left', d.name
   end
 
+  def test_space_free_form_from_collada_import
+    left  = group('Ground_floor_-_left__tag__A_-_left')
+    d     = Sketchup::ComponentDefinition.new(@m, '1._ground_floor__tag__1._ground_floor')
+    d.entities << left
+    floor = Sketchup::ComponentInstance.new(d, '1._ground_floor__tag__1._ground_floor')
+    r = T.apply(@m, [floor])
+    assert_equal 2, r[:groups]
+    assert_equal '1. ground floor', floor.layer.name
+    assert_equal '1. ground floor', floor.name
+    assert_equal '1. ground floor', d.name
+    assert_equal 'A - left', left.layer.name
+    assert_equal 'Ground floor - left', left.name
+  end
+
   def test_names_without_tag_are_untouched
     g = group('Walls [tagged later]')
     r = T.apply(@m, [g])
