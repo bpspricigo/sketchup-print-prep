@@ -1,4 +1,4 @@
-# Print Prep — SketchUp extension (v0.4)
+# Print Prep — SketchUp extension (v0.4.1)
 
 Requires SketchUp 2023 or newer.
 
@@ -41,7 +41,9 @@ House
     └─ Roof - right [tag: B - right]
 ```
 
-`[tag = ...]` and any capitalization also work. Groups without a bracket are left alone. It's a single operation: **Edit > Undo** reverts all of it.
+`[tag = ...]` and any capitalization also work.
+
+**Names from imported files.** SketchUp's COLLADA import cuts names at the first space, so a .dae made by another tool should use the space-free form, where `_` stands for a space: `Ground_floor_-_left__tag__A_-_left` becomes the name "Ground floor - left" on tag "A - left". The .dae must also use `<library_nodes>` / `<instance_node>` (as SketchUp's own export does), otherwise SketchUp flattens it into one component. Groups without a bracket are left alone. It's a single operation: **Edit > Undo** reverts all of it.
 
 ## Limitations (v0.4)
 - The analysis is read-only. **Tags from names** is the only command that changes the model.
